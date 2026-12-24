@@ -404,7 +404,8 @@ export function siteMetaFor(route: RouteId): SiteMeta {
   return route === 'start' ? START_META : PAGE_META[route]
 }
 
-export const EXAM_TRAINER_URL = 'https://crispness-persecute-untimed.ngrok-free.dev'
+/** Null until the Trainer has permanent hosting; the start page then shows it as coming soon. */
+export const EXAM_TRAINER_URL: string | null = null
 
 export interface StartChoiceCopy {
   company: CompanyRouteId
@@ -436,8 +437,8 @@ export const START_PAGE = {
       company: 'exam',
       name: 'A Exam Company',
       title: 'Use the Exam Trainer',
-      body: 'Exam-style VCE practice with worked feedback, ready to use now.',
-      action: 'Open the Trainer',
+      body: 'Exam-style VCE practice with worked feedback. Opening online soon.',
+      action: 'Coming soon',
     },
   ] satisfies readonly StartChoiceCopy[],
   form: {

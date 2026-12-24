@@ -30,7 +30,7 @@ function Choice({ choice, onWeb }: { choice: StartChoiceCopy; onWeb: () => void 
       </button>
     )
   }
-  if (choice.company === 'exam') {
+  if (choice.company === 'exam' && EXAM_TRAINER_URL) {
     return (
       <a className="start-choice" data-company="exam" href={EXAM_TRAINER_URL} target="_blank" rel="noopener noreferrer">
         <ChoiceBody choice={choice} />
