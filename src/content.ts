@@ -80,7 +80,7 @@ export interface WorkCopy {
   tags: readonly string[]
 }
 
-export const CONTACT_EMAIL = 'hello@astudio.example'
+export const CONTACT_EMAIL = 'aarav.gajjar@gmail.com'
 export const LOCATION = 'Melbourne, Australia'
 
 export const BRAND_COLORS = {
