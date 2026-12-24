@@ -39,7 +39,7 @@ npm test         # vitest run
 Served from GitHub Pages at https://a4rav-1.github.io/astudio-website/ from the `gh-pages` branch (no Actions workflow, the build is pushed directly).
 
 ```bash
-npm run build:pages   # builds with base /astudio-website/ into dist-pages/
+npm run build:pages   # builds with base ./ into dist-pages/
 ```
 
 Publish by pushing the contents of `dist-pages/` (plus an empty `.nojekyll`) to the `gh-pages` branch.
