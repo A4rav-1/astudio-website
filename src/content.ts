@@ -1,31 +1,12 @@
-import { routeHash, type CompanyRouteId, type HeroRouteId, type RouteId } from './lib/route'
+import { ROUTE_PATHS, type CompanyRouteId } from './lib/route'
+import type { ProjectType } from './lib/webEnquiry'
 
-export interface NavLink {
-  label: string
-  href: string
-}
-
-export interface DroneStepCopy {
-  title: string
-  body: string
-}
+export type CalloutAnchorId = 'body' | 'hinge' | 'motor' | 'moduleBay' | 'moduleSwap' | 'airframe'
 
 export interface CalloutCopy {
   id: CalloutAnchorId
   label: string
   step: number
-}
-
-export type CalloutAnchorId = 'body' | 'hinge' | 'motor' | 'moduleBay' | 'moduleSwap' | 'airframe'
-
-export interface CompanyCopy {
-  id: CompanyRouteId
-  index: string
-  name: string
-  shortName: string
-  tagline: string
-  body: string
-  linkLabel: string
 }
 
 export interface GradientColors {
@@ -34,54 +15,15 @@ export interface GradientColors {
   color3: string
 }
 
-export interface PageHeroCopy {
-  eyebrow: string
-  headlineLead: string
-  headlineAccent: string
-  /** Null where the hero logo needs the space, as on the hub. */
-  body: string | null
-  primaryCta: string
-  primaryHref: string
-  secondaryCta: string
-  scrollCue: string
-  longTitle: boolean
-}
+export type GradientId = 'hub' | 'web' | 'exam'
 
-export interface SectionCopy {
-  eyebrow: string
-  title: string
-}
-
-export interface SiteMeta {
-  documentTitle: string
-  footerBody: string
-  footerCta: string
-  mailSubject: string
-}
-
-export interface PageMeta extends SiteMeta {
-  hero: PageHeroCopy
-  gradient: GradientColors
-}
-
-export interface PrincipleCopy {
-  index: string
-  title: string
-  body: string
-}
-
-export interface WorkCopy {
-  id: 'vkd' | 'krunchee'
-  name: string
-  kind: string
-  body: string
-  url: string
-  displayUrl: string
-  tags: readonly string[]
-}
-
-export const CONTACT_EMAIL = 'aarav.gajjar@gmail.com'
-export const LOCATION = 'Melbourne, Australia'
+/** The public addresses, each for its own purpose. Billing, admin and personal ones stay off the site. */
+export const EMAILS = {
+  general: 'hello@astudios.au',
+  sales: 'sales@astudios.au',
+  form: 'contact@astudios.au',
+} as const
+export const COPYRIGHT = '© 2026 A Studios, Melbourne, Australia'
 
 export const BRAND_COLORS = {
   red: '#F90500',
@@ -90,70 +32,191 @@ export const BRAND_COLORS = {
   navy: '#031428',
 } as const
 
-export const NAV_LINKS: readonly NavLink[] = [
-  { label: 'Drones', href: '#/drone' },
-  { label: 'Web', href: '#/web' },
-  { label: 'Exam', href: '#/exam' },
-]
-
-export const NAV_CTA = { label: 'Start a project', href: routeHash('start') } as const
-
-export const SCROLL_HINTS = {
-  drone: { start: 'Scroll to unfold the drone', active: 'Keep scrolling' },
-} as const
-
-/** A run of statement text. `brand` marks a brand name, shown with its logo and colour. */
-export interface StatementSegment {
-  text: string
-  brand: HeroRouteId | null
+/** Colours for the moving gradient behind each opening screen. */
+export const GRADIENTS: Readonly<Record<GradientId, GradientColors>> = {
+  hub: { color1: '#155BBF', color2: '#0A2F73', color3: '#020A14' },
+  web: { color1: '#C99A06', color2: '#5C4303', color3: '#140E02' },
+  exam: { color1: '#C41410', color2: '#5E0A08', color3: '#150404' },
 }
 
-export const INTRO_STATEMENT: readonly StatementSegment[] = [
-  { text: 'A Studio', brand: 'hub' },
-  { text: ' is a Melbourne studio and the parent of a growing family of companies. ', brand: null },
-  { text: 'A Drone Company', brand: 'drone' },
-  { text: ' builds modular folding drones. ', brand: null },
-  { text: 'A Web Company', brand: 'web' },
-  { text: ' builds websites for companies. ', brand: null },
-  { text: 'A Exam Company', brand: 'exam' },
-  { text: ' trains VCE students the way the exam will test them.', brand: null },
+/** The 3D logo on the home page is parked. Set to true to bring it back in place of the flat one. */
+export const SHOW_3D_LOGO: boolean = false
+
+/** The words on the opening countdown. */
+export const LOADER = { wordmark: 'A Studios', left: 'Drones · Websites · Exam practice', right: 'Melbourne, Australia' } as const
+
+export const COMING_LATER = 'Coming later'
+
+export interface NavLink {
+  label: string
+  href: string
+  comingLater: boolean
+}
+
+export const NAV_LINKS: readonly NavLink[] = [
+  { label: 'Drones', href: ROUTE_PATHS.drone, comingLater: true },
+  { label: 'Web', href: ROUTE_PATHS.web, comingLater: false },
+  { label: 'Exam', href: ROUTE_PATHS.exam, comingLater: true },
+  { label: 'About', href: ROUTE_PATHS.about, comingLater: false },
 ]
 
-export const MARQUEE_PRIMARY: readonly string[] = [
-  'A Drone Company',
-  'A Web Company',
-  'A Exam Company',
-  'Made in Melbourne',
+/** Goes to the prices, never straight to the form: people see what it costs before they start. */
+export const NAV_CTA = { label: 'Get a website', href: `${ROUTE_PATHS.web}#pricing` } as const
+
+export interface CompanyCopy {
+  id: CompanyRouteId
+  name: string
+  line: string
+  status: string
+}
+
+export const COMPANIES: readonly CompanyCopy[] = [
+  { id: 'drone', name: 'A Drone Company', line: 'A folding drone with swappable parts.', status: COMING_LATER },
+  { id: 'web', name: 'A Web Company', line: 'Websites and online stores for businesses.', status: 'Open now' },
+  { id: 'exam', name: 'An Exam Company', line: 'Exam practice for VCE students.', status: COMING_LATER },
 ]
 
-export const MARQUEE_CLOSING: readonly string[] = ['Have something to build?', 'Say hello', CONTACT_EMAIL]
+export interface WorkCopy {
+  name: string
+  /** Kind of site, shown as a small tag above the name. */
+  kind: string
+  body: string
+  url: string
+  displayUrl: string
+  /** Screenshot under public/. */
+  preview: string
+  previewAlt: string
+  linkLabel: string
+}
 
-export const DRONE_SECTION = {
-  eyebrow: 'The airframe',
-  title: 'One frame. Many jobs.',
-} as const
+export const WORK: readonly WorkCopy[] = [
+  {
+    name: 'Krunchee Nutty Galore',
+    kind: 'Ecommerce',
+    body: 'An online store for nuts and snacks. The owners run orders and stock from their own admin portal.',
+    url: 'https://kruncheenuttygalore.com.au/',
+    displayUrl: 'kruncheenuttygalore.com.au',
+    preview: 'work/krunchee.webp',
+    previewAlt: 'Krunchee Nutty Galore home page',
+    linkLabel: 'Visit the store',
+  },
+  {
+    name: 'VKD Consultants',
+    kind: 'Landing page',
+    body: 'A company website for a bookkeeping firm.',
+    url: 'https://www.vkdconsultants.com.au/',
+    displayUrl: 'vkdconsultants.com.au',
+    preview: 'work/vkd.webp',
+    previewAlt: 'VKD Consultants home page',
+    linkLabel: 'Visit the site',
+  },
+]
 
-export const DRONE_STEPS: readonly DroneStepCopy[] = [
+export interface StepCopy {
+  title: string
+  body: string
+}
+
+export const WEB_STEPS: readonly StepCopy[] = [
+  { title: 'Tell us', body: 'Pick a starting price, then sketch your site in a few quick questions. We reply by email.' },
+  { title: 'Agree on it', body: 'You get a written list of what’s included, a price and a delivery date before work starts.' },
+  { title: 'Build it', body: 'You see the site as it comes together and tell us what to change.' },
+  { title: 'Go live', body: 'We put it on your domain and look after it for the first 30 days.' },
+]
+
+export interface PlanCopy {
+  title: string
+  body: string
+  /** Lowest price in whole Australian dollars. */
+  from: number
+  /** Picked for the visitor when they open the form from this plan. */
+  projectType: ProjectType
+  action: string
+}
+
+export interface MainPlanCopy extends PlanCopy {
+  includes: readonly string[]
+}
+
+export const MAIN_PLANS: readonly MainPlanCopy[] = [
   {
-    title: 'Stowed',
-    body: 'A solid stowage body. Arms folded flat along the frame, nothing hanging loose.',
+    title: 'Landing page',
+    body: 'One page for a single offer or campaign.',
+    from: 150,
+    projectType: 'landing_page',
+    action: 'Get a landing page',
+    includes: ['One clear action for visitors', 'Contact form', 'Basic search setup'],
   },
   {
-    title: 'Fold-out locking arms',
-    body: 'Each arm swings out on its hinge and locks into flight position.',
+    title: 'Business website',
+    body: 'Show people what you do and how to reach you.',
+    from: 200,
+    projectType: 'business_site',
+    action: 'Get a business website',
+    includes: ['Company and service details', 'Enquiry form', 'Basic search setup'],
   },
   {
-    title: 'Spin up',
-    body: 'Props come up to speed and the airframe lifts off its stand.',
+    title: 'Online store',
+    body: 'Sell your products online.',
+    from: 650,
+    projectType: 'online_store',
+    action: 'Get an online store',
+    includes: ['Product catalogue and cart', 'Checkout and payment setup', 'Stock tools'],
+  },
+]
+
+export const BIGGER_PLANS: readonly PlanCopy[] = [
+  {
+    title: 'Interactive site',
+    body: 'Animation or a feature people can play with.',
+    from: 650,
+    projectType: 'interactive_site',
+    action: 'Get an interactive site',
   },
   {
-    title: 'Swappable modules',
-    body: 'Modules dock into the frame. Change the module, change the job.',
+    title: 'Custom online store',
+    body: 'A store shaped around how you sell, with one custom workflow.',
+    from: 900,
+    projectType: 'custom_store',
+    action: 'Get a custom store',
   },
-  {
-    title: 'One airframe, many jobs',
-    body: 'The same airframe, re-equipped for whatever the day needs.',
-  },
+]
+
+export interface StartChoice {
+  projectType: ProjectType
+  title: string
+  price: string
+}
+
+/** The form's first question. Every choice carries its price, for people who arrive without seeing the pricing. */
+export const START_CHOICES: readonly StartChoice[] = [
+  ...[...MAIN_PLANS, ...BIGGER_PLANS].map(({ projectType, title, from }) => ({ projectType, title, price: `From $${from}` })),
+  { projectType: 'redesign', title: 'Redesign', price: 'Quoted for you' },
+  { projectType: 'other', title: 'Something else', price: 'Quoted for you' },
+]
+
+export interface HostingCopy {
+  title: string
+  body: string
+  perMonth: number
+}
+
+export const HOSTING_PLANS: readonly HostingCopy[] = [
+  { title: 'Hosting', body: 'We keep your site online and watch for problems.', perMonth: 15 },
+  { title: 'Hosting and maintenance', body: 'Adds small updates, support and a meeting each month.', perMonth: 29 },
+]
+
+/** The form's address with a project type already picked. */
+export function startHref(projectType: ProjectType): string {
+  return `${ROUTE_PATHS.start}?type=${projectType}`
+}
+
+export const DRONE_STEPS: readonly StepCopy[] = [
+  { title: 'Stowed', body: 'A solid body with the arms folded flat along the frame.' },
+  { title: 'Arms out', body: 'Each arm swings out on its hinge and locks into place.' },
+  { title: 'Spin up', body: 'The props come up to speed and it lifts off.' },
+  { title: 'Swap modules', body: 'Modules dock into the frame. Change the module, change the job.' },
+  { title: 'Ready', body: 'One airframe, set up for whatever the day needs.' },
 ]
 
 export const DRONE_CALLOUTS: readonly CalloutCopy[] = [
@@ -164,300 +227,3 @@ export const DRONE_CALLOUTS: readonly CalloutCopy[] = [
   { id: 'moduleSwap', label: 'Swappable module', step: 3 },
   { id: 'airframe', label: 'One airframe', step: 4 },
 ]
-
-export const COMPANIES_SECTION: SectionCopy = {
-  eyebrow: 'The companies',
-  title: 'Pick a company.',
-}
-
-export const COMPANIES: readonly CompanyCopy[] = [
-  {
-    id: 'drone',
-    index: '01',
-    name: 'A Drone Company',
-    shortName: 'Drones',
-    tagline: 'Modular folding drones.',
-    body: 'Fold-out locking arms, a solid stowage body and swappable modules. One airframe for many jobs.',
-    linkLabel: 'Enter',
-  },
-  {
-    id: 'web',
-    index: '02',
-    name: 'A Web Company',
-    shortName: 'Web',
-    tagline: 'Websites for companies.',
-    body: "From a consulting firm's site to a nut and snack store with its own admin portal and stock management.",
-    linkLabel: 'Enter',
-  },
-  {
-    id: 'exam',
-    index: '03',
-    name: 'A Exam Company',
-    shortName: 'Exam',
-    tagline: 'The VCE Exam Trainer.',
-    body: 'A study app for Victorian VCE students: exam-style practice, worked feedback and subject packs checked against official exam specifications.',
-    linkLabel: 'Enter',
-  },
-]
-
-export const OTHER_COMPANIES_SECTION: SectionCopy = {
-  eyebrow: 'Also from A Studio',
-  title: 'The other companies.',
-}
-
-export const PRINCIPLES_SECTION: SectionCopy = {
-  eyebrow: 'How we think',
-  title: 'Principles',
-}
-
-export const PRINCIPLES: readonly PrincipleCopy[] = [
-  {
-    index: '01',
-    title: 'One airframe. Many jobs.',
-    body: 'Swappable modules mean the drone you carry is the drone the job needs.',
-  },
-  {
-    index: '02',
-    title: 'Fold it. Lock it. Fly it.',
-    body: 'Arms fold into a solid body for the trip, then lock out for flight.',
-  },
-  {
-    index: '03',
-    title: 'Sites that do the work.',
-    body: 'A front door for a consulting firm. A full store with admin and stock for a snack brand.',
-  },
-  {
-    index: '04',
-    title: 'Checked against the real thing.',
-    body: 'Exam Trainer subject packs are checked against official VCE exam specifications.',
-  },
-  {
-    index: '05',
-    title: 'Made in Melbourne.',
-    body: 'Designed and built by A Studio in Melbourne, Australia.',
-  },
-]
-
-export const WORK_SECTION = {
-  eyebrow: 'Selected work',
-  title: 'Live and working.',
-} as const
-
-export const WORK: readonly WorkCopy[] = [
-  {
-    id: 'vkd',
-    name: 'VKD Consultants',
-    kind: 'Consulting firm website',
-    body: 'The website for VKD Consultants, a consulting firm.',
-    url: 'https://www.vkdconsultants.com.au/',
-    displayUrl: 'vkdconsultants.com.au',
-    tags: ['Company website', 'Live'],
-  },
-  {
-    id: 'krunchee',
-    name: 'Krunchee Nutty Galore',
-    kind: 'Nut and snack e-commerce',
-    body: 'An online store for nuts and snacks, with an admin portal and stock management behind it.',
-    url: 'https://kruncheenuttygalore.com.au/',
-    displayUrl: 'kruncheenuttygalore.com.au',
-    tags: ['E-commerce', 'Admin portal', 'Stock management'],
-  },
-]
-
-export const DRONE_PRINCIPLES: readonly PrincipleCopy[] = [
-  PRINCIPLES[0],
-  PRINCIPLES[1],
-  { ...PRINCIPLES[4], index: '03' },
-]
-
-export const WEB_FEATURES_SECTION: SectionCopy = {
-  eyebrow: 'What we build',
-  title: 'Sites, stores, back offices.',
-}
-
-export const WEB_FEATURES: readonly PrincipleCopy[] = [
-  {
-    index: '01',
-    title: 'Company websites.',
-    body: 'A clear front door for a consulting firm, live for VKD Consultants.',
-  },
-  {
-    index: '02',
-    title: 'E-commerce.',
-    body: 'An online store for nuts and snacks, live for Krunchee Nutty Galore.',
-  },
-  {
-    index: '03',
-    title: 'Admin and stock.',
-    body: 'An admin portal and stock management behind the store.',
-  },
-]
-
-export const EXAM_STEPS_SECTION: SectionCopy = {
-  eyebrow: 'How it works',
-  title: 'Practise, learn, check.',
-}
-
-export const EXAM_STEPS: readonly PrincipleCopy[] = [
-  {
-    index: '01',
-    title: 'Practise.',
-    body: 'Exam-style questions, so the real paper is not the first time you see the format.',
-  },
-  {
-    index: '02',
-    title: 'Get feedback.',
-    body: 'Worked feedback on each answer, not just a mark.',
-  },
-  {
-    index: '03',
-    title: 'Check against the spec.',
-    body: 'Subject packs are checked against official VCE exam specifications.',
-  },
-]
-
-const SHARED_SCROLL_CUE = 'Scroll to explore'
-
-export const PAGE_META: Readonly<Record<HeroRouteId, PageMeta>> = {
-  hub: {
-    documentTitle: 'A Studio',
-    hero: {
-      eyebrow: LOCATION,
-      headlineLead: 'A Studio.',
-      headlineAccent: 'Ideas, built.',
-      body: null,
-      primaryCta: 'Meet the companies',
-      primaryHref: '#companies',
-      secondaryCta: 'Start a project',
-      scrollCue: SHARED_SCROLL_CUE,
-      longTitle: true,
-    },
-    gradient: { color1: '#155BBF', color2: '#0A2F73', color3: '#020A14' },
-    footerBody: 'Drones, websites or study tools. Tell us what you need.',
-    footerCta: 'Start a project',
-    mailSubject: 'A Studio enquiry',
-  },
-  drone: {
-    documentTitle: 'A Drone Company · A Studio',
-    hero: {
-      eyebrow: 'A Studio · A Drone Company',
-      headlineLead: 'Built to',
-      headlineAccent: 'unfold.',
-      body: 'Modular folding drones: fold-out locking arms, a solid stowage body and swappable modules. One airframe for many jobs.',
-      primaryCta: 'Watch it unfold',
-      primaryHref: '#drone',
-      secondaryCta: 'Get in touch',
-      scrollCue: SHARED_SCROLL_CUE,
-      longTitle: false,
-    },
-    gradient: { color1: '#155BBF', color2: '#0A2F73', color3: '#020A14' },
-    footerBody: 'Interested in the airframe? Say hello.',
-    footerCta: 'Get in touch',
-    mailSubject: 'A Drone Company enquiry',
-  },
-  web: {
-    documentTitle: 'A Web Company · A Studio',
-    hero: {
-      eyebrow: 'A Studio · A Web Company',
-      headlineLead: 'Sites that',
-      headlineAccent: 'work.',
-      body: "Websites for companies. From a consulting firm's front door to a full store with admin and stock behind it.",
-      primaryCta: 'See the work',
-      primaryHref: '#work',
-      secondaryCta: 'Start a site',
-      scrollCue: SHARED_SCROLL_CUE,
-      longTitle: true,
-    },
-    gradient: { color1: '#C99A06', color2: '#5C4303', color3: '#140E02' },
-    footerBody: 'Need a website for your company? Tell us about it.',
-    footerCta: 'Start a site',
-    mailSubject: 'A Web Company enquiry',
-  },
-  exam: {
-    documentTitle: 'A Exam Company · A Studio',
-    hero: {
-      eyebrow: 'A Studio · A Exam Company',
-      headlineLead: 'Ready for',
-      headlineAccent: 'the exam.',
-      body: 'The VCE Exam Trainer: exam-style practice, worked feedback and subject packs checked against official exam specifications.',
-      primaryCta: 'How it works',
-      primaryHref: '#how',
-      secondaryCta: 'Get started',
-      scrollCue: SHARED_SCROLL_CUE,
-      longTitle: true,
-    },
-    gradient: { color1: '#C41410', color2: '#5E0A08', color3: '#150404' },
-    footerBody: 'Questions about the VCE Exam Trainer? Ask away.',
-    footerCta: 'Get started',
-    mailSubject: 'A Exam Company enquiry',
-  },
-}
-
-const START_META: SiteMeta = {
-  documentTitle: 'Start a project · A Studio',
-  footerBody: 'Drones, websites or study tools. Pick one above to get going.',
-  footerCta: 'Start a project',
-  mailSubject: 'A Studio enquiry',
-}
-
-export function siteMetaFor(route: RouteId): SiteMeta {
-  return route === 'start' ? START_META : PAGE_META[route]
-}
-
-/** Null until the Trainer has permanent hosting; the start page then shows it as coming soon. */
-export const EXAM_TRAINER_URL: string | null = null
-
-export interface StartChoiceCopy {
-  company: CompanyRouteId
-  name: string
-  title: string
-  body: string
-  action: string
-}
-
-export const START_PAGE = {
-  eyebrow: 'Start a project',
-  title: 'What can we help with?',
-  choices: [
-    {
-      company: 'web',
-      name: 'A Web Company',
-      title: 'Get a website',
-      body: 'A site for your company, from a clean front door to a full store with admin and stock.',
-      action: 'Start an enquiry',
-    },
-    {
-      company: 'drone',
-      name: 'A Drone Company',
-      title: 'Buy a drone',
-      body: 'The modular folding drone is on its way. Sales open soon.',
-      action: 'Coming soon',
-    },
-    {
-      company: 'exam',
-      name: 'A Exam Company',
-      title: 'Use the Exam Trainer',
-      body: 'Exam-style VCE practice with worked feedback. Opening online soon.',
-      action: 'Coming soon',
-    },
-  ] satisfies readonly StartChoiceCopy[],
-  form: {
-    eyebrow: 'A Web Company',
-    title: 'Tell us about your site.',
-    back: 'Back to options',
-    submit: 'Send enquiry',
-    sending: 'Sending…',
-    successTitle: 'Thanks, we’ve got it.',
-    successBody: 'We’ll read your enquiry and get back to you by email.',
-    successAgain: 'Send another',
-    failure: 'That didn’t send. Check your connection and try again.',
-  },
-} as const
-
-export const FOOTER = {
-  title: 'Have something worth building?',
-  backToTop: 'Back to top',
-  reduceMotion: 'Reduce motion',
-  wordmark: 'A Studio',
-  companiesLabel: 'Companies',
-} as const

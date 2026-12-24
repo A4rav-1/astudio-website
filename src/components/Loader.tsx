@@ -1,112 +1,107 @@
-import { useRef } from 'react'
-import { LOCATION } from '../content'
-import { useReducedMotion } from '../hooks/useReducedMotion'
-import { formatCounter } from '../lib/format'
-import { gsap, useGSAP } from '../lib/gsap'
-import { useSmoothScroll } from '../providers/smoothScrollContext'
+import { useEffect, useRef, useState } from 'react'
+import { LOADER } from '../content'
+import { easeInOutCubic } from '../lib/easing'
+import { formatCounter } from '../lib/loaderCounter'
+import { getMotionSetting } from '../providers/motionStore'
 import { BrandMark } from './BrandMark'
 import './Loader.css'
 
 const PANEL_COUNT = 5
-const WORDMARK = 'A Studio'
+const COUNT_MS = 2400
+/** From the count finishing to the last panel being off screen. Matches the timings in Loader.css. */
+const LEAVE_MS = 2130
+/** Longest to hold the count at 100 for a slow font. */
+const FONT_WAIT_MS = 1500
+/** With reduced motion the screen just shows for a moment and fades. */
+const STILL_HOLD_MS = 300
+const STILL_FADE_MS = 400
 
-interface LoaderProps {
-  onReveal: () => void
-  onDone: () => void
-}
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-export function Loader({ onReveal, onDone }: LoaderProps) {
+/** The opening screen: counts to 100 while the logo draws itself, then lifts away. Plays each time the site loads. */
+export function Loader({ onDone }: { onDone: () => void }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const counterRef = useRef<HTMLSpanElement>(null)
-  const reducedMotion = useReducedMotion()
-  const scroll = useSmoothScroll()
+  const [still] = useState(() => getMotionSetting() === 'reduced')
+  const [leaving, setLeaving] = useState(false)
 
-  useGSAP(
-    () => {
-      scroll.lock()
-      const counter = counterRef.current
-      if (!counter) throw new Error('Loader counter element is missing')
+  useEffect(() => {
+    const counter = counterRef.current
+    if (!counter || still) return
+    const frame = { id: 0 }
+    const start = performance.now()
+    const count = (now: number) => {
+      const progress = Math.min(1, Math.max(0, (now - start) / COUNT_MS))
+      counter.textContent = formatCounter(easeInOutCubic(progress) * 100)
+      if (progress < 1) frame.id = requestAnimationFrame(count)
+    }
+    frame.id = requestAnimationFrame(count)
+    return () => cancelAnimationFrame(frame.id)
+  }, [still])
 
-      if (reducedMotion) {
-        counter.textContent = formatCounter(100)
-        gsap.set('.brand-mark__bar', { autoAlpha: 1 })
-        gsap
-          .timeline({ delay: 0.3 })
-          .call(() => {
-            scroll.unlock()
-            onReveal()
-          })
-          .to(rootRef.current, { autoAlpha: 0, duration: 0.4, ease: 'power1.out' })
-          .call(onDone)
-        return
-      }
+  useEffect(() => {
+    let stopped = false
+    const run = async () => {
+      await wait(still ? STILL_HOLD_MS : COUNT_MS)
+      if (!still) await Promise.race([document.fonts.ready, wait(FONT_WAIT_MS)])
+      if (stopped) return
+      setLeaving(true)
+      await wait(still ? STILL_FADE_MS : LEAVE_MS)
+      if (!stopped) onDone()
+    }
+    void run()
 
-      const progress = { value: 0 }
-      const intro = gsap.timeline({ paused: true })
-      intro
-        .set('.brand-mark__bar', { strokeDasharray: '1 1', strokeDashoffset: 1, autoAlpha: 1 })
-        .to(
-          progress,
-          {
-            value: 100,
-            duration: 2.4,
-            ease: 'power2.inOut',
-            onUpdate: () => {
-              counter.textContent = formatCounter(progress.value)
-            },
-          },
-          0,
-        )
-        .to('.brand-mark__bar', { strokeDashoffset: 0, duration: 0.9, ease: 'expo.inOut', stagger: 0.28 }, 0.15)
-        .from('.brand-mark__bar', { x: -60, y: -110, duration: 1.1, ease: 'expo.out', stagger: 0.28 }, 0.15)
-        .from('.loader__char', { yPercent: 110, duration: 1, stagger: 0.04 }, 1.1)
-        .from('.loader__meta', { autoAlpha: 0, y: 12, duration: 0.8, stagger: 0.08 }, 0.4)
+    return () => {
+      stopped = true
+    }
+  }, [still, onDone])
 
-      const outro = gsap.timeline({ paused: true })
-      outro
-        .to('.loader__content', { yPercent: -18, autoAlpha: 0, duration: 0.9, ease: 'expo.in' })
-        .call(() => {
-          scroll.unlock()
-          onReveal()
-        })
-        .to('.loader__panel', { yPercent: -100, duration: 1.15, ease: 'expo.inOut', stagger: 0.07 }, '-=0.2')
-        .call(onDone)
-
-      const introDone = new Promise<void>((resolve) => {
-        intro.eventCallback('onComplete', () => resolve())
-      })
-      intro.play()
-      Promise.all([introDone, document.fonts.ready]).then(() => outro.play(), (reason: unknown) => {
-        console.error('Loader could not wait for fonts', reason)
-        outro.play()
-      })
-    },
-    { scope: rootRef, dependencies: [] },
-  )
+  // The page behind must not scroll while it is covered.
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const hold = (event: Event) => {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+    root.addEventListener('wheel', hold, { passive: false })
+    root.addEventListener('touchmove', hold, { passive: false })
+    return () => {
+      root.removeEventListener('wheel', hold)
+      root.removeEventListener('touchmove', hold)
+    }
+  }, [])
 
   return (
-    <div ref={rootRef} className="loader" role="status" aria-label="Loading A Studio">
+    <div
+      ref={rootRef}
+      className={`loader${still ? ' loader--still' : ''}${leaving ? ' is-leaving' : ''}`}
+      role="status"
+      aria-label={`Loading ${LOADER.wordmark}`}
+    >
       <div className="loader__panels" aria-hidden="true">
         {Array.from({ length: PANEL_COUNT }, (_, index) => (
-          <span key={index} className="loader__panel" />
+          <span key={index} className="loader__panel" style={{ animationDelay: `${700 + index * 70}ms` }} />
         ))}
       </div>
-      <div className="loader__content">
+      <div className="loader__content" aria-hidden="true">
         <div className="loader__brand">
           <BrandMark className="loader__mark" />
-          <p className="loader__wordmark" aria-hidden="true">
-            {WORDMARK.split('').map((char, index) => (
+          <p className="loader__wordmark">
+            {Array.from(LOADER.wordmark, (char, index) => (
               <span key={index} className="loader__char-mask">
-                <span className="loader__char">{char === ' ' ? ' ' : char}</span>
+                <span className="loader__char" style={{ animationDelay: `${1100 + index * 40}ms` }}>
+                  {char === ' ' ? '\u00a0' : char}
+                </span>
               </span>
             ))}
           </p>
         </div>
         <span ref={counterRef} className="loader__counter">
-          000
+          {still ? '100' : '000'}
         </span>
-        <p className="loader__meta loader__meta--left">Drones · Websites · Exam Trainer</p>
-        <p className="loader__meta loader__meta--right">{LOCATION}</p>
+        <p className="loader__meta loader__meta--left">{LOADER.left}</p>
+        <p className="loader__meta loader__meta--right">{LOADER.right}</p>
       </div>
     </div>
   )

@@ -1,8 +1,9 @@
 .loader {
   position: fixed;
   inset: 0;
-  z-index: 100;
-  pointer-events: all;
+  z-index: 400;
+  overflow: hidden;
+  touch-action: none;
 }
 
 .loader__panels {
@@ -16,6 +17,7 @@
   display: block;
   margin-right: -1px;
   background: linear-gradient(180deg, var(--ink) 45%, #051a3a 100%);
+  will-change: transform;
 }
 
 .loader__content {
@@ -23,6 +25,10 @@
   inset: 0;
   display: grid;
   place-items: center;
+}
+
+.loader p {
+  margin: 0;
 }
 
 .loader__brand {
@@ -38,7 +44,19 @@
 }
 
 .loader__mark .brand-mark__bar {
-  visibility: hidden;
+  stroke-dasharray: 1 1;
+  animation:
+    loader-draw 0.9s cubic-bezier(0.87, 0, 0.13, 1) both,
+    loader-land 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.15s;
+}
+
+.loader__mark .brand-mark__bar:nth-child(2) {
+  animation-delay: 0.43s;
+}
+
+.loader__mark .brand-mark__bar:nth-child(3) {
+  animation-delay: 0.71s;
 }
 
 .loader__wordmark {
@@ -57,11 +75,12 @@
 
 .loader__char {
   display: inline-block;
+  animation: loader-rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .loader__counter {
   position: absolute;
-  left: var(--gutter);
+  left: clamp(20px, 4vw, 64px);
   bottom: clamp(12px, 3vh, 32px);
   font-size: clamp(4rem, 16vw, 13rem);
   font-weight: 600;
@@ -75,21 +94,91 @@
 .loader__meta {
   position: absolute;
   top: clamp(18px, 4vh, 36px);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--text-muted);
+  font-size: 0.875rem;
+  color: var(--text-soft);
+  animation: loader-meta 0.8s 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .loader__meta--left {
-  left: var(--gutter);
+  left: clamp(20px, 4vw, 64px);
 }
 
 .loader__meta--right {
-  right: var(--gutter);
+  right: clamp(20px, 4vw, 64px);
+  animation-delay: 0.48s;
 }
 
 @media (max-width: 520px) {
   .loader__meta--left {
     display: none;
+  }
+}
+
+/* The way out: the logo and count fall back, then the panels lift one after another. */
+.is-leaving .loader__content {
+  animation: loader-content-out 0.9s cubic-bezier(0.7, 0, 0.84, 0) both;
+}
+
+.is-leaving .loader__panel {
+  animation: loader-panel-up 1.15s cubic-bezier(0.87, 0, 0.13, 1) both;
+}
+
+/* Anyone who asked for less motion gets a short, still version that fades. */
+.loader.loader--still :is(.brand-mark__bar, .loader__char, .loader__meta, .loader__content, .loader__panel) {
+  animation: none;
+}
+
+.loader--still {
+  transition: opacity 0.4s;
+}
+
+.loader--still.is-leaving {
+  opacity: 0;
+}
+
+@keyframes loader-draw {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+
+  1% {
+    opacity: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes loader-land {
+  from {
+    transform: translate(-60px, -110px);
+  }
+}
+
+@keyframes loader-rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes loader-meta {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes loader-content-out {
+  to {
+    opacity: 0;
+    transform: translateY(-18%);
+  }
+}
+
+@keyframes loader-panel-up {
+  to {
+    transform: translateY(-100%);
   }
 }

@@ -1,13 +1,36 @@
+import { useFrame, useThree } from '@react-three/fiber'
 import { ShaderGradient, ShaderGradientCanvas } from '@shadergradient/react'
+import { useEffect, useState } from 'react'
 
 import type { GradientColors } from '../content'
 
 interface GradientBackgroundProps {
   pixelDensity: number
   colors: GradientColors
+  /** Stops drawing once the first frame is up, so an off-screen or paused gradient costs nothing. */
+  paused: boolean
+  onFirstFrame: () => void
 }
 
-export function GradientBackground({ pixelDensity, colors }: GradientBackgroundProps) {
+function RenderGate({ paused, onFirstFrame }: Pick<GradientBackgroundProps, 'paused' | 'onFirstFrame'>) {
+  const setFrameloop = useThree((state) => state.setFrameloop)
+  const [drawn, setDrawn] = useState(false)
+
+  useFrame(({ gl }) => {
+    // Runs before each draw, so a triangle count means the previous frame really rendered the mesh.
+    if (drawn || gl.info.render.triangles === 0) return
+    setDrawn(true)
+    onFirstFrame()
+  })
+
+  useEffect(() => {
+    setFrameloop(paused && drawn ? 'never' : 'always')
+  }, [paused, drawn, setFrameloop])
+
+  return null
+}
+
+export function GradientBackground({ pixelDensity, colors, paused, onFirstFrame }: GradientBackgroundProps) {
   return (
     <ShaderGradientCanvas
       pixelDensity={pixelDensity}
@@ -44,6 +67,7 @@ export function GradientBackground({ pixelDensity, colors }: GradientBackgroundP
         rotationZ={235}
         enableTransition={false}
       />
+      <RenderGate paused={paused} onFirstFrame={onFirstFrame} />
     </ShaderGradientCanvas>
   )
 }

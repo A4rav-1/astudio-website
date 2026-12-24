@@ -1,45 +1,46 @@
-﻿# A Studio â€” Cinematic Dark
+# A Studios
 
-Scroll-driven site for A Studio and its three sub-brands: A Drone Company (modular folding drones), A Web Company (websites for companies) and A Exam Company (VCE Exam Trainer).
-React 19 + TypeScript + Vite, GSAP (ScrollTrigger, SplitText), Lenis, three@0.169 + react-three-fiber, @shadergradient/react.
+The website for A Studios, the Melbourne parent of three companies: A Drone Company (coming later), A Web Company (open now) and An Exam Company (coming later). Live at https://astudios.au.
+
+React 19, TypeScript and Vite, with three@0.169 and react-three-fiber for the drone, `@shadergradient/react` for the moving backgrounds, and Lenis for smooth scrolling.
 
 ## Run
 
 ```bash
 npm install
-npm run dev      # http://localhost:5181 (strict port)
-npm run build    # tsc -b && vite build
-npm run lint     # oxlint
-npm test         # vitest run
+npm run dev          # http://localhost:5181 (strict port)
+npm test             # vitest
+npm run lint         # oxlint
+npm run build:pages  # builds into dist-pages/
 ```
 
 ## Structure
 
-- `src/content.ts` â€” all copy, links and brand colours.
-- `src/App.tsx` â€” page map (`hub`, `drone`, `web`, `exam`); `providers/` holds Lenis smooth scroll (synced to the GSAP ticker), the hash router with its brand-bar curtain transition, and the intro flag the loader flips.
-- `src/pages/` â€” one page per route. Routes are `#/`, `#/drone`, `#/web`, `#/exam` (`lib/route.ts`); other hashes such as `#contact` are in-page anchors.
-- Each company page sets `data-company` on `.site`, which swaps the accent colour variables (`--accent`, `--accent-rgb`) in `styles/global.css`: blue drones, yellow web, red exam.
-- `src/sections/` â€” Hero (takes a route), IntroStatement, Companies (chooser and cross-links), DroneSequence, Principles, Work, Footer.
-- `src/pages/StartPage.tsx` and `src/components/WebEnquiryForm.tsx` â€” "Start a project" (`#/start`): pick web, drone (coming soon) or the Exam Trainer (coming soon until `EXAM_TRAINER_URL` in `src/content.ts` is set). Web enquiries are validated in `src/lib/webEnquiry.ts` and saved to the `web_enquiries` table in the `astudio-website` Supabase project (`src/lib/supabase.ts`). The site's publishable key can only insert; read enquiries in the Supabase dashboard (Table Editor â†’ web_enquiries).
-- `public/marks/` and `src/lib/companyMarks.ts` â€” the glossy sub-brand logos (`<company>.png`, on one shared square canvas so they keep one scale) and their 64px favicons (`<company>-icon.png`). They are cut from one ChatGPT render per logo by `design-tools/astudio-logos/cut_hires.py`, which keeps the relative sizes from the original design sheet. `CompanyMark` shows them, and each company page uses its icon as the favicon.
-- `src/components/` â€” Loader, Cursor, Nav, RouteCurtain, ScrollProgress, Marquee, MagneticButton, GlassPanel (SVG displacement glass), SitePreview (live iframe), ReactiveWordmark, RevealHeading.
-- `src/scenes/drone/` â€” procedural drone: `buildDrone` (pure three.js scene graph), `applyDroneState` (writes a sampled state onto it), `DroneRig` (per-frame director: smoothing, camera orbit, callout projection), `Atmosphere`, `SceneEnvironment`.
-- `src/lib/` â€” pure helpers with Vitest tests: `droneTimeline` (scroll progress â†’ arm/prop/module/camera state), keyframes, easing, math, pointer maths, render quality tiers, seeded random, glass displacement map.
+- `src/content.ts`: companies, prices, work, steps and gradient colours. `src/pageMeta.ts`: each page's title, description and share picture.
+- `src/pages/`: one file per page. `src/lib/route.ts` maps addresses (`/`, `/drone/`, `/web/`, `/exam/`, `/about/`, `/start/`, `/privacy/`) to pages. Old `#/web` style links are sent to the new addresses in `main.tsx`.
+- `vite.config.ts`: the build writes a real HTML file for each address with its own title and share details (`src/lib/headTags.ts`), plus `404.html`, `sitemap.xml` and `robots.txt`.
+- `src/providers/`: page changes, smooth scrolling, and the Pause motion setting (`motionStore.ts`).
+- `src/styles/`: `global.css` has the colours and base rules, `site.css` the layout. `data-company` on an element switches its accent colour.
+- `src/components/DroneStage.tsx` and `src/scenes/drone/`: the 3D drone. Scroll position feeds `droneStateAt` (`src/lib/droneTimeline.ts`), which sets the arms, props, modules and camera.
+- `src/components/BuildForm.tsx`: the enquiry form, one question at a time. `SiteSketch.tsx` draws the little website that follows the answers, `src/lib/webEnquiry.ts` holds the choices and rules, and `src/lib/enquiryStore.ts` keeps a half-finished one. Every "Get a website" button goes to the prices first; only the price buttons open the form. It saves to `web_enquiries` in Supabase. The site's key can only add rows; read them in the Supabase dashboard.
+- `src/components/StudioMark.tsx` and `src/scenes/mark/`: the 3D logo, parked for now. Set `SHOW_3D_LOGO` in `src/content.ts` to true to use it instead of the flat one. `public/marks/studio.webp` is a picture of its starting pose, shown first and when 3D is off. Retake it if the pose, colours or lights change.
 
-## Notes
+## Behaviour worth knowing
 
-- One ScrollTrigger pin drives the drone: its progress feeds `droneStateAt`, which every frame turns into arm angles, prop speed, module docking, camera pose and callout opacity.
-- Motion: animations run by default. The OS `prefers-reduced-motion` setting only turns off Lenis smooth scrolling, because managed PCs (schools, offices) often disable Windows animation effects for everyone. The footer's "Reduce motion" switch (`providers/motionStore.ts`, saved in localStorage, mirrored as `data-motion` on `<html>`) turns off pins, scrubs and reveals; the drone then renders fully deployed and text appears with plain fades.
-- No WebGL (often blocked by policy on school PCs): `useWebGLSupport` skips the canvases and `CanvasBoundary` catches context failures. The hero falls back to a CSS gradient (`GradientFallback`) and the drone section to a hovering drone logo.
-- Mobile: lower render tier (DPR â‰¤ 1.5, fewer particles and segments); desktop DPR is capped at 2. WebGL canvases pause when off screen.
-- three is pinned to 0.169 because @shadergradient/react breaks on newer versions.
+- The opening countdown (`src/components/Loader.tsx`) plays each time the site loads, not when moving between pages. With reduced motion it is a short fade.
+- Motion follows the device's reduced-motion setting until someone presses Pause or Play, and then their choice is remembered. Smooth scrolling is always off when the device asks for less motion.
+- Each moving background starts as a small still of its own first frame (`public/gradients/`), so the page never waits for it. If the colours in `GRADIENTS` change, retake the stills.
+- Without WebGL the backgrounds stay still, and the drone page shows pictures from `public/drone/`.
+- A half-written enquiry is kept in `sessionStorage`, because the site reloads itself once when a newer version replaces the files an open tab needs (`src/lib/staleBuild.ts`).
+- three is pinned to 0.169 because `@shadergradient/react` breaks on newer versions.
+
+## Still to do: saving enquiries
+
+Until these are done the form shows its "email it instead" message.
+
+1. Wake the Supabase project and run `supabase/migrations/20261225000000_enquiry_choices.sql`. Until then the table refuses the form's new choices. The file has not been run anywhere yet.
+2. Send one test enquiry and check that it appears in the dashboard.
 
 ## Hosting
 
-Served from GitHub Pages at https://astudios.au from the `gh-pages` branch (no Actions workflow, the build is pushed directly).
-
-```bash
-npm run build:pages   # builds with base ./ into dist-pages/
-```
-
-Publish by pushing the contents of `dist-pages/` (plus an empty `.nojekyll`) to the `gh-pages` branch.
+GitHub Pages serves the `gh-pages` branch. Push the contents of `dist-pages/` plus an empty `.nojekyll`. Leave the previous build's files in `assets/` so tabs that are already open keep working.

@@ -1,24 +1,23 @@
 import { describe, expect, it } from 'vitest'
-import { parseMotionSetting, toggledMotionSetting } from './motionSetting'
+import { parseMotionChoice, resolveMotion } from './motionSetting'
 
-describe('parseMotionSetting', () => {
-  it('defaults to full motion when nothing is stored', () => {
-    expect(parseMotionSetting(null)).toBe('full')
-  })
-
-  it('reads a stored reduced setting', () => {
-    expect(parseMotionSetting('reduced')).toBe('reduced')
-  })
-
-  it('treats unknown values as full motion', () => {
-    expect(parseMotionSetting('off')).toBe('full')
-    expect(parseMotionSetting('')).toBe('full')
+describe('parseMotionChoice', () => {
+  it('reads a saved choice and ignores anything else', () => {
+    expect(parseMotionChoice('reduced')).toBe('reduced')
+    expect(parseMotionChoice('full')).toBe('full')
+    expect(parseMotionChoice(null)).toBeNull()
+    expect(parseMotionChoice('off')).toBeNull()
   })
 })
 
-describe('toggledMotionSetting', () => {
-  it('flips between full and reduced', () => {
-    expect(toggledMotionSetting('full')).toBe('reduced')
-    expect(toggledMotionSetting('reduced')).toBe('full')
+describe('resolveMotion', () => {
+  it('follows the device until someone chooses', () => {
+    expect(resolveMotion(null, true)).toBe('reduced')
+    expect(resolveMotion(null, false)).toBe('full')
+  })
+
+  it('lets a choice win over the device', () => {
+    expect(resolveMotion('full', true)).toBe('full')
+    expect(resolveMotion('reduced', false)).toBe('reduced')
   })
 })

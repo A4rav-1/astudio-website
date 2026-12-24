@@ -1,0 +1,68 @@
+.banner {
+  overflow: hidden;
+  padding-block: clamp(20px, 2.2vw, 32px);
+}
+
+.banner--lined {
+  border-block: 1px solid var(--line);
+}
+
+.banner--navy {
+  background: var(--navy-soft);
+}
+
+.banner__track {
+  display: flex;
+  width: max-content;
+  font-size: clamp(30px, 4.6vw, 66px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  animation: banner-slide 60s linear infinite;
+}
+
+.banner--outline .banner__track {
+  animation-direction: reverse;
+}
+
+.banner__half {
+  display: flex;
+  flex: none;
+}
+
+.banner__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34em;
+  padding-right: 0.8em;
+  white-space: nowrap;
+}
+
+.banner__item img,
+.banner__item svg {
+  width: 0.78em;
+  height: 0.78em;
+  object-fit: contain;
+}
+
+.banner--outline .banner__item {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(238, 243, 251, 0.55);
+}
+
+.banner__track:hover,
+:root[data-motion='reduced'] .banner__track {
+  animation-play-state: paused;
+}
+
+@keyframes banner-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 1023px) {
+  .banner--outline {
+    display: none;
+  }
+}

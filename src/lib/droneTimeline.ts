@@ -7,6 +7,9 @@ export const STEP_BOUNDARIES: readonly number[] = [0, 0.14, 0.4, 0.58, 0.8, 1]
 export const STEP_COUNT = STEP_BOUNDARIES.length - 1
 const STEP_FADE = 0.035
 
+/** Where each step has finished moving, for people who use the step buttons instead of scrolling. */
+export const STEP_STOPS: readonly number[] = [0, 0.36, 0.545, 0.76, 1]
+
 export interface CameraPose extends Record<string, number> {
   azimuthDeg: number
   elevationDeg: number

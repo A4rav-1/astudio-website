@@ -1,22 +1,27 @@
-import { MOTION_STORAGE_KEY, parseMotionSetting, type MotionSetting } from '../lib/motionSetting'
+import { MOTION_STORAGE_KEY, parseMotionChoice, resolveMotion, type MotionSetting } from '../lib/motionSetting'
 
 const listeners = new Set<() => void>()
+const deviceSetting = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-function readStoredSetting(): MotionSetting {
+function readChoice(): MotionSetting | null {
   try {
-    return parseMotionSetting(window.localStorage.getItem(MOTION_STORAGE_KEY))
-  } catch (error) {
-    console.warn('Motion setting could not be read; using full motion.', error)
-    return 'full'
+    return parseMotionChoice(window.localStorage.getItem(MOTION_STORAGE_KEY))
+  } catch {
+    return null // Storage is blocked, so follow the device.
   }
 }
 
-function applyToDocument(setting: MotionSetting): void {
-  document.documentElement.dataset.motion = setting
+let choice = readChoice()
+let current = resolveMotion(choice, deviceSetting.matches)
+
+function update(): void {
+  current = resolveMotion(choice, deviceSetting.matches)
+  document.documentElement.dataset.motion = current
+  for (const listener of listeners) listener()
 }
 
-let current: MotionSetting = readStoredSetting()
-applyToDocument(current)
+update()
+deviceSetting.addEventListener('change', update)
 
 export function getMotionSetting(): MotionSetting {
   return current
@@ -30,13 +35,11 @@ export function subscribeMotionSetting(listener: () => void): () => void {
 }
 
 export function setMotionSetting(setting: MotionSetting): void {
-  if (setting === current) return
-  current = setting
-  applyToDocument(setting)
+  choice = setting
+  update()
   try {
     window.localStorage.setItem(MOTION_STORAGE_KEY, setting)
-  } catch (error) {
-    console.warn('Motion setting could not be saved; it applies until the page reloads.', error)
+  } catch {
+    // The choice still applies until the page reloads.
   }
-  for (const listener of listeners) listener()
 }

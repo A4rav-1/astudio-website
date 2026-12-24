@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sampleKeyframes } from './keyframes'
 import { linear } from './easing'
-import { CAMERA_KEYFRAMES, STEP_COUNT, droneStateAt, stepIndexAt, stepOpacityAt } from './droneTimeline'
+import { CAMERA_KEYFRAMES, STEP_COUNT, STEP_STOPS, droneStateAt, stepIndexAt, stepOpacityAt } from './droneTimeline'
 import { ARM_CONFIGS, armAngle, armDirection, modulePosition, MODULE_CONFIGS } from './droneGeometry'
 import { cameraPositionFromPose, distanceForAspect } from './cameraPose'
 
@@ -110,5 +110,14 @@ describe('camera pose', () => {
     expect(x).toBeCloseTo(4)
     expect(y).toBeCloseTo(1)
     expect(z).toBeCloseTo(0)
+  })
+})
+
+describe('STEP_STOPS', () => {
+  it('lands inside its own step, with the label for that step showing', () => {
+    STEP_STOPS.forEach((stop, index) => {
+      expect(stepIndexAt(stop)).toBe(index)
+      expect(stepOpacityAt(stop, index)).toBeCloseTo(1)
+    })
   })
 })

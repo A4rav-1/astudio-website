@@ -36,6 +36,13 @@ export const SHADOW_STOPS: readonly GradientStop[] = [
   { offset: 1, color: 'rgba(255,255,255,0)' },
 ]
 
+/** A soft round speck. Without it, dust close to the camera draws as a hard square. */
+export const DUST_STOPS: readonly GradientStop[] = [
+  { offset: 0, color: 'rgba(255,255,255,1)' },
+  { offset: 0.45, color: 'rgba(255,255,255,0.8)' },
+  { offset: 1, color: 'rgba(255,255,255,0)' },
+]
+
 export const GROUND_GLOW_STOPS: readonly GradientStop[] = [
   { offset: 0, color: 'rgba(61,134,255,0.55)' },
   { offset: 0.4, color: 'rgba(21,91,191,0.18)' },

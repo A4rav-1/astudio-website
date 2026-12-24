@@ -14,7 +14,7 @@ import {
 import { degreesToRadians } from '../../lib/math'
 import { scatterPoints } from '../../lib/random'
 import { GROUND_Y } from './buildDrone'
-import { createRadialTexture, GROUND_GLOW_STOPS } from './textures'
+import { createRadialTexture, DUST_STOPS, GROUND_GLOW_STOPS } from './textures'
 
 interface AtmosphereProps {
   particleCount: number
@@ -29,10 +29,12 @@ export function Atmosphere({ particleCount }: AtmosphereProps) {
 
   const resources = useMemo(() => {
     const glowTexture = createRadialTexture(GROUND_GLOW_STOPS)
+    const dustTexture = createRadialTexture(DUST_STOPS)
     const particleGeometry = new BufferGeometry()
     particleGeometry.setAttribute('position', new BufferAttribute(scatterPoints(particleCount, [5, 2.6, 5], PARTICLE_SEED), 3))
     return {
       glowTexture,
+      dustTexture,
       glowGeometry: new PlaneGeometry(8, 8),
       glowMaterial: new MeshBasicMaterial({
         map: glowTexture,
@@ -51,8 +53,9 @@ export function Atmosphere({ particleCount }: AtmosphereProps) {
       }),
       particleGeometry,
       particleMaterial: new PointsMaterial({
+        map: dustTexture,
         color: '#b8d2ff',
-        size: 0.022,
+        size: 0.026,
         transparent: true,
         opacity: 0.7,
         depthWrite: false,
@@ -64,6 +67,7 @@ export function Atmosphere({ particleCount }: AtmosphereProps) {
   useEffect(
     () => () => {
       resources.glowTexture.dispose()
+      resources.dustTexture.dispose()
       resources.glowGeometry.dispose()
       resources.glowMaterial.dispose()
       resources.innerRing.dispose()

@@ -14,7 +14,7 @@ interface DroneRigProps {
   progressRef: RefObject<number>
   calloutElements: RefObject<(HTMLElement | null)[]>
   radialSegments: number
-  snapToProgress: boolean
+  heldStep: number | null
 }
 
 const PROGRESS_SMOOTHING = 4.5
@@ -32,8 +32,9 @@ function disposeDrone(parts: DroneParts, textures: readonly Texture[]): void {
   for (const texture of textures) texture.dispose()
 }
 
-export function DroneRig({ progressRef, calloutElements, radialSegments, snapToProgress }: DroneRigProps) {
+export function DroneRig({ progressRef, calloutElements, radialSegments, heldStep }: DroneRigProps) {
   const size = useThree((state) => state.size)
+  const invalidate = useThree((state) => state.invalidate)
   const smoothedProgress = useRef<number | null>(null)
   const runtime = useRef(createDroneRuntime())
 
@@ -46,11 +47,14 @@ export function DroneRig({ progressRef, calloutElements, radialSegments, snapToP
 
   useEffect(() => () => disposeDrone(parts, textures), [parts, textures])
 
+  // Nothing redraws by itself while the drone is held still.
+  useEffect(() => invalidate(), [heldStep, invalidate])
+
   useFrame((state, delta) => {
     const deltaSeconds = Math.min(delta, MAX_FRAME_DELTA_S)
     const target = progressRef.current
     const previous = smoothedProgress.current ?? target
-    const progress = snapToProgress ? target : damp(previous, target, PROGRESS_SMOOTHING, deltaSeconds)
+    const progress = heldStep !== null ? target : damp(previous, target, PROGRESS_SMOOTHING, deltaSeconds)
     smoothedProgress.current = progress
     const droneState = droneStateAt(progress)
     applyDroneState(parts, droneState, runtime.current, deltaSeconds)

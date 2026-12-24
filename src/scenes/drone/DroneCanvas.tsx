@@ -3,18 +3,19 @@ import type { RefObject } from 'react'
 import type { RenderQuality } from '../../lib/renderQuality'
 import { Atmosphere } from './Atmosphere'
 import { DroneRig } from './DroneRig'
-import { SceneEnvironment } from './SceneEnvironment'
+import { SceneEnvironment } from '../SceneEnvironment'
 
 interface DroneCanvasProps {
   progressRef: RefObject<number>
   calloutElements: RefObject<(HTMLElement | null)[]>
   quality: RenderQuality
   active: boolean
-  staticFrame: boolean
+  /** The step to hold still on, or null while scrolling drives the drone. */
+  heldStep: number | null
 }
 
-export function DroneCanvas({ progressRef, calloutElements, quality, active, staticFrame }: DroneCanvasProps) {
-  const frameloop = staticFrame ? 'demand' : active ? 'always' : 'never'
+export function DroneCanvas({ progressRef, calloutElements, quality, active, heldStep }: DroneCanvasProps) {
+  const frameloop = heldStep !== null ? 'demand' : active ? 'always' : 'never'
   return (
     <Canvas
       className="drone__canvas"
@@ -23,7 +24,7 @@ export function DroneCanvas({ progressRef, calloutElements, quality, active, sta
       camera={{ fov: 30, near: 0.1, far: 80, position: [4, 2, 5] }}
       scene={{ environmentIntensity: 0.5 }}
       gl={{ antialias: quality.tier === 'high', alpha: true, powerPreference: 'high-performance' }}
-      aria-label="3D model of the A Studio modular folding drone"
+      aria-label="3D model of the folding drone"
       role="img"
     >
       <SceneEnvironment />
@@ -35,7 +36,7 @@ export function DroneCanvas({ progressRef, calloutElements, quality, active, sta
         progressRef={progressRef}
         calloutElements={calloutElements}
         radialSegments={quality.sphereSegments}
-        snapToProgress={staticFrame}
+        heldStep={heldStep}
       />
       <Atmosphere particleCount={quality.particleCount} />
     </Canvas>

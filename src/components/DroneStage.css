@@ -1,0 +1,264 @@
+.drone {
+  background: var(--ink);
+}
+
+.drone__track {
+  position: relative;
+  height: 360svh;
+}
+
+:root[data-motion='reduced'] .drone__track {
+  height: auto;
+}
+
+.drone__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: radial-gradient(60% 60% at 60% 50%, rgba(21, 91, 191, 0.34), transparent 72%), var(--ink);
+}
+
+.drone__view,
+.drone__stills,
+.drone__callouts {
+  position: absolute;
+  inset: 0;
+}
+
+.drone__stills img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.drone__canvas {
+  position: absolute !important;
+  inset: 0;
+}
+
+/* Keeps the words readable when the drone passes behind them. */
+.drone__stage::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(2, 10, 20, 0.86));
+}
+
+.drone__panel-wrap {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 48px;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.drone__panel {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 430px;
+  pointer-events: auto;
+}
+
+.drone__step {
+  min-height: 112px;
+}
+
+.drone__step > * {
+  display: block;
+}
+
+.drone__count {
+  margin-bottom: 4px;
+  font-size: 15px;
+  color: var(--drone-text);
+}
+
+.drone__step-title {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.drone__step-body {
+  font-size: 18px;
+  line-height: 1.5;
+  color: #d5deea;
+}
+
+.drone__controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.drone__step-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 99px;
+  background: var(--text);
+  color: var(--navy);
+  transition: background-color 0.2s;
+}
+
+.drone__step-button:hover {
+  background: var(--yellow);
+}
+
+.drone__step-button[aria-disabled='true'] {
+  background: #56657c;
+  cursor: default;
+}
+
+.drone__bars {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.drone__bars span {
+  height: 5px;
+  border-radius: 5px;
+  background: rgba(238, 243, 251, 0.3);
+}
+
+.drone__bars .is-reached {
+  background: var(--drone-text);
+}
+
+.drone__copy {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+
+.drone__title {
+  font-size: clamp(56px, 8vw, 116px);
+}
+
+.drone__lead {
+  max-width: 32ch;
+  font-size: 19px;
+  line-height: 1.5;
+  color: #d5deea;
+}
+
+/* On wide screens the heading stays put over the drone while it unfolds. */
+@media (min-width: 1024px) {
+  .drone {
+    display: grid;
+  }
+
+  .drone__intro,
+  .drone__track {
+    grid-area: 1 / 1;
+  }
+
+  .drone__intro {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    align-self: start;
+    display: flex;
+    align-items: flex-end;
+    height: 100svh;
+    min-height: 560px;
+    padding-bottom: 48px;
+    pointer-events: none;
+  }
+
+  .drone__copy {
+    width: fit-content;
+    pointer-events: auto;
+  }
+}
+
+@media (max-width: 1023px) {
+  .drone__intro {
+    padding: 116px 0 28px;
+  }
+
+  .drone__stage {
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(90% 46% at 50% 32%, rgba(21, 91, 191, 0.42), transparent 74%), var(--ink);
+  }
+
+  .drone__stage::after {
+    display: none;
+  }
+
+  .drone__view {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 0;
+    mask-image: linear-gradient(#000 82%, transparent);
+  }
+
+  .drone__panel-wrap {
+    position: relative;
+    inset: auto;
+    justify-content: flex-start;
+    padding-bottom: 28px;
+  }
+}
+
+.callout {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.callout__dot {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 0 0 4px rgba(253, 193, 7, 0.2);
+}
+
+.callout__line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 64px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(253, 193, 7, 0.9), rgba(238, 243, 251, 0.6));
+  transform: rotate(-38deg);
+  transform-origin: left center;
+}
+
+.callout__label {
+  position: absolute;
+  left: 50px;
+  top: -62px;
+  padding: 7px 14px;
+  border-radius: 99px;
+  white-space: nowrap;
+  font-size: 14px;
+  background: rgba(4, 16, 32, 0.8);
+  border: 1px solid rgba(238, 243, 251, 0.25);
+}
+
+.callout.is-flipped .callout__line {
+  transform: rotate(-142deg);
+}
+
+.callout.is-flipped .callout__label {
+  left: auto;
+  right: 50px;
+}
