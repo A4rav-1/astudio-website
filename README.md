@@ -34,12 +34,15 @@ npm run build:pages  # builds into dist-pages/
 - A half-written enquiry is kept in `sessionStorage`, because the site reloads itself once when a newer version replaces the files an open tab needs (`src/lib/staleBuild.ts`).
 - three is pinned to 0.169 because `@shadergradient/react` breaks on newer versions.
 
-## Still to do: saving enquiries
+## Saving enquiries
 
-Until these are done the form shows its "email it instead" message.
+Enquiries go to the `web_enquiries` table in Supabase, set up for the current form by `supabase/migrations/20261225000000_enquiry_choices.sql` (run on 25 December 2026). On the free plan Supabase pauses a project after about a week without use. While it is paused the form shows its "email it instead" message, so restore the project in the dashboard.
 
-1. Wake the Supabase project and run `supabase/migrations/20261225000000_enquiry_choices.sql`. Until then the table refuses the form's new choices. The file has not been run anywhere yet.
-2. Send one test enquiry and check that it appears in the dashboard.
+### Email alerts
+
+Each new enquiry makes the database call the `enquiry-alert` Edge Function (`supabase/functions/enquiry-alert`), which emails it to contact@astudios.au through Resend. A job in the database repeats the call every six hours to retry anything unsent, which should also stop the project pausing. The setup is in `supabase/migrations/20261225010000_enquiry_alerts.sql`.
+
+The function needs a `RESEND_API_KEY` secret, set in the Supabase dashboard and never in this repository. Until it is set, alerts wait and nothing is lost. Without a verified domain Resend only sends to the address its account was opened with, so open it with the inbox that gets the alerts. `ALERT_TO` and `ALERT_FROM` are optional secrets that change the addresses. The function takes no login because the database proves itself with a private key kept in Supabase Vault.
 
 ## Hosting
 

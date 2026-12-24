@@ -9,7 +9,7 @@ const SECTIONS: readonly { title: string; body: ReactNode }[] = [
   { title: 'Why we collect it', body: 'To read your enquiry and reply to you. We don’t sell it or use it for advertising.' },
   {
     title: 'Where it’s kept',
-    body: 'Enquiries are stored with Supabase, our database provider. The website is hosted on GitHub Pages, and its fonts load from Google Fonts.',
+    body: 'Enquiries are stored with Supabase, our database provider. We use Resend to email enquiries to our inbox. The website is hosted on GitHub Pages, and its fonts load from Google Fonts.',
   },
   {
     title: 'On your device',
